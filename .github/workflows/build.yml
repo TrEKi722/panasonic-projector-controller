@@ -3,15 +3,15 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   dmg:
     runs-on: macos-15-intel
     timeout-minutes: 20
+    permissions:
+      contents: write   # To publish releases.
     steps:
       - uses: actions/checkout@v6
       - name: Test
@@ -34,3 +34,19 @@ jobs:
           name: ProjectorBar-dmg
           path: dist/ProjectorBar.dmg
           if-no-files-found: error
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Control a PJLink projector from the Mac menu bar: on, off, blank screen and input.
+          Needs macOS 13 or later, on Apple silicon or Intel.
+
+          1. Download `ProjectorBar.dmg`, open it and drag ProjectorBar to Applications.
+          2. Open the app. macOS blocks it the first time because it isn't signed with an Apple developer account: go to System Settings > Privacy & Security and click **Open Anyway**.
+          3. Allow Local Network access if macOS asks.
+          4. Click the projector icon in the menu bar, enter the projector's IP address and click Save.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/ProjectorBar.dmg --verify-tag \
+            --title "ProjectorBar ${GITHUB_REF_NAME#v}" --notes-file notes.md

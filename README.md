@@ -5,14 +5,14 @@ PJLink projector, over the network: on, off, blank screen and input.
 
 ## Install from the DMG
 
-1. Open `ProjectorBar.dmg` and drag ProjectorBar to Applications.
+1. Download [ProjectorBar.dmg](https://github.com/TrEKi722/panasonic-projector-controller/releases/latest/download/ProjectorBar.dmg), open it and drag ProjectorBar to Applications.
 2. Open it. The app isn't signed with an Apple developer account, so macOS blocks it the
    first time. Go to System Settings > Privacy & Security and click **Open Anyway**.
 3. Allow Local Network access when macOS asks.
 4. Click the projector icon in the menu bar. Enter the projector's IP address and click Save.
 
-Every push to `main` builds a DMG for Apple silicon and Intel Macs. Download it from the
-latest run under the repository's Actions tab.
+To publish a new version, raise the version in `Info.plist`, then push a matching tag such as
+`v1.1`. GitHub Actions builds the DMG and attaches it to a release.
 
 ## Projector setup
 
