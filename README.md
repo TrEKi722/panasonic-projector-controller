@@ -11,8 +11,8 @@ PJLink projector, over the network: on, off, blank screen and input.
 3. Allow Local Network access when macOS asks.
 4. Click the projector icon in the menu bar. Enter the projector's IP address and click Save.
 
-To publish a new version, raise the version in `Info.plist`, then push a matching tag such as
-`v1.1`. GitHub Actions builds the DMG and attaches it to a release.
+To publish a new version, raise the version in `Info.plist`, then create a release on
+GitHub with a matching new tag such as `v1.1`. GitHub Actions builds the DMG and attaches it.
 
 ## Projector setup
 

@@ -48,5 +48,12 @@ jobs:
           3. Allow Local Network access if macOS asks.
           4. Click the projector icon in the menu bar, enter the projector's IP address and click Save.
           NOTES
-          gh release create "$GITHUB_REF_NAME" dist/ProjectorBar.dmg --verify-tag \
-            --title "ProjectorBar ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          title="ProjectorBar ${GITHUB_REF_NAME#v}"
+          # Creating a release on github.com also pushes its tag, so it may already exist.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/ProjectorBar.dmg --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/ProjectorBar.dmg --verify-tag \
+              --title "$title" --notes-file notes.md
+          fi
