@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test
+        run: swift test
+      - name: Build DMG
+        run: UNIVERSAL=1 bash build.sh dmg
+      - name: Check the app in the DMG
+        run: |
+          mount="$(mktemp -d)"
+          hdiutil attach dist/ProjectorBar.dmg -mountpoint "$mount" -nobrowse
+          app="$mount/ProjectorBar.app"
+          test -L "$mount/Applications"
+          codesign --verify --strict --verbose "$app"
+          lipo "$app/Contents/MacOS/ProjectorBar" -verify_arch arm64 x86_64
+          "$app/Contents/MacOS/ProjectorBar" & pid=$!
+          sleep 8
+          kill "$pid"   # Fails if the app has already crashed.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ProjectorBar-dmg
+          path: dist/ProjectorBar.dmg
+          if-no-files-found: error
